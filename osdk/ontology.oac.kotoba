@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-bunsho
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamibunsho.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-bunsho")
+  (:iri-base "https://itonami.cloud/ns/itonami-bunsho#")
+
+  (class :itonami-bunsho/BunshoDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:primary-key :itonami-bunsho/entityId)
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/documentTitle :itonami-bunsho/kotobaFormId :itonami-bunsho/isDraft :itonami-bunsho/lastModifiedAt :itonami-bunsho/wordCount])
+    (:invariant "A BunshoDocument must not transition to published state unless all linked ReleaseGate instances have isPassed=true.")
+    (:meaning "governs the state transitions of a BunshoDocument from draft through build to release"))
+
+  (class :itonami-bunsho/KotobaFormSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:primary-key :itonami-bunsho/entityId)
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/formName :itonami-bunsho/schemaVersion :itonami-bunsho/isPublished :itonami-bunsho/publishedAt])
+    (:invariant "A KotobaFormSpec with isPublished=true must not have its schemaVersion or formName modified.")
+    (:meaning "ensures KotobaFormSpec versions are immutable once published"))
+
+  (class :itonami-bunsho/AmuSelfhostBuild
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:primary-key :itonami-bunsho/entityId)
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/buildTarget :itonami-bunsho/sourceFormId :itonami-bunsho/buildStatus :itonami-bunsho/buildDurationMs :itonami-bunsho/completedAt])
+    (:invariant "Every LocalStorageSnapshot must reference exactly one BunshoDocument, and the snapshotCid must be unique across all snapshots.")
+    (:meaning "maintains referential integrity between LocalStorageSnapshots and their parent BunshoDocument"))
+
+  (class :itonami-bunsho/LocalStorageSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:primary-key :itonami-bunsho/entityId)
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/snapshotCid :itonami-bunsho/documentId :itonami-bunsho/isTransactional :itonami-bunsho/capturedAt :itonami-bunsho/storageSizeBytes])
+    (:invariant "An AmuSelfhostBuild with buildStatus=success must link to a HostBoundary where isQualified=true.")
+    (:meaning "enforces that no AmuSelfhostBuild may target a HostBoundary that is not qualified"))
+
+  (class :itonami-bunsho/HostBoundary
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:primary-key :itonami-bunsho/entityId)
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/hostType :itonami-bunsho/isQualified :itonami-bunsho/consentPolicy :itonami-bunsho/qualifiedAt])
+    (:invariant "A ReleaseGate with isPassed=true must have all preceding gates (by gateName ordering) also with isPassed=true.")
+    (:meaning "defines the sequential evaluation order of ReleaseGates within a release pipeline"))
+
+  (class :itonami-bunsho/ReleaseGate
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:primary-key :itonami-bunsho/entityId)
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/gateName :itonami-bunsho/isPassed :itonami-bunsho/evidenceRef :itonami-bunsho/evaluatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A gate in the release pipeline that must pass before a Bunsho artifact can be published or deployed."))
+
+  (relation :itonami-bunsho/documentConformsToForm
+    (:from :itonami-bunsho/BunshoDocument)
+    (:to :itonami-bunsho/KotobaFormSpec)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (relation :itonami-bunsho/formSpecProducesBuild
+    (:from :itonami-bunsho/KotobaFormSpec)
+    (:to :itonami-bunsho/AmuSelfhostBuild)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (relation :itonami-bunsho/documentHasSnapshot
+    (:from :itonami-bunsho/BunshoDocument)
+    (:to :itonami-bunsho/LocalStorageSnapshot)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (relation :itonami-bunsho/buildRunsOnHost
+    (:from :itonami-bunsho/AmuSelfhostBuild)
+    (:to :itonami-bunsho/HostBoundary)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (relation :itonami-bunsho/hostBoundaryGatesRelease
+    (:from :itonami-bunsho/HostBoundary)
+    (:to :itonami-bunsho/ReleaseGate)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (action :itonami-bunsho/publish-kotoba-form
+    (:target :itonami-bunsho/KotobaFormSpec)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a Kotoba S-form specification as published and records the publication timestamp."))
+
+  (action :itonami-bunsho/trigger-amu-build
+    (:target :itonami-bunsho/AmuSelfhostBuild)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new Amu selfhost compilation from a Kotoba form specification."))
+
+  (action :itonami-bunsho/capture-storage-snapshot
+    (:target :itonami-bunsho/LocalStorageSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a point-in-time snapshot of the current document state in transactional storage."))
+
+  (action :itonami-bunsho/qualify-host-boundary
+    (:target :itonami-bunsho/HostBoundary)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs qualification checks against a host boundary and records the result."))
+
+  (action :itonami-bunsho/evaluate-release-gate
+    (:target :itonami-bunsho/ReleaseGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates whether a release gate has been satisfied based on linked evidence."))
+
+)
