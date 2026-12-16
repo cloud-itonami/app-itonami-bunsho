@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-bunsho")
   (:iri-base "https://itonami.cloud/ns/itonami-bunsho#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-bunsho/BunshoDocument
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-bunsho/entityId)
-    (:required [:itonami-bunsho/entityId :itonami-bunsho/documentTitle :itonami-bunsho/kotobaFormId :itonami-bunsho/isDraft :itonami-bunsho/lastModifiedAt :itonami-bunsho/wordCount])
-    (:invariant "A BunshoDocument must not transition to published state unless all linked ReleaseGate instances have isPassed=true.")
-    (:meaning "governs the state transitions of a BunshoDocument from draft through build to release"))
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/documentTitle :itonami-bunsho/contentCid :itonami-bunsho/headingCount :itonami-bunsho/isDraft :itonami-bunsho/lastModifiedAt])
+    (:invariant "A document must pass KotobaSForm validation before transitioning to published state.")
+    (:meaning "governs the state transitions of a Bunsho document from draft through validation to published"))
 
-  (class :itonami-bunsho/KotobaFormSpec
+  (class :itonami-bunsho/DocumentGateway
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-bunsho/entityId)
-    (:required [:itonami-bunsho/entityId :itonami-bunsho/formName :itonami-bunsho/schemaVersion :itonami-bunsho/isPublished :itonami-bunsho/publishedAt])
-    (:invariant "A KotobaFormSpec with isPublished=true must not have its schemaVersion or formName modified.")
-    (:meaning "ensures KotobaFormSpec versions are immutable once published"))
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/gatewayUrl :itonami-bunsho/latencyMs :itonami-bunsho/lastHealthCheckAt])
+    (:invariant "Egress is denied when egressPermitted is false on the target DocumentGateway.")
+    (:meaning "enforces the egress posture defined by ADR-2608130100 for document gateway connections"))
 
-  (class :itonami-bunsho/AmuSelfhostBuild
+  (class :itonami-bunsho/TransactionalStorage
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-bunsho/entityId)
-    (:required [:itonami-bunsho/entityId :itonami-bunsho/buildTarget :itonami-bunsho/sourceFormId :itonami-bunsho/buildStatus :itonami-bunsho/buildDurationMs :itonami-bunsho/completedAt])
-    (:invariant "Every LocalStorageSnapshot must reference exactly one BunshoDocument, and the snapshotCid must be unique across all snapshots.")
-    (:meaning "maintains referential integrity between LocalStorageSnapshots and their parent BunshoDocument"))
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/storageBackend :itonami-bunsho/backupCount :itonami-bunsho/isRestartSafe :itonami-bunsho/lastBackupAt])
+    (:invariant "A storage instance with isRestartSafe=false must not be used for documents requiring persistence.")
+    (:meaning "ensures that local storage operations are atomic and survive browser restart"))
 
-  (class :itonami-bunsho/LocalStorageSnapshot
+  (class :itonami-bunsho/KotobaSform
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-bunsho/entityId)
-    (:required [:itonami-bunsho/entityId :itonami-bunsho/snapshotCid :itonami-bunsho/documentId :itonami-bunsho/isTransactional :itonami-bunsho/capturedAt :itonami-bunsho/storageSizeBytes])
-    (:invariant "An AmuSelfhostBuild with buildStatus=success must link to a HostBoundary where isQualified=true.")
-    (:meaning "enforces that no AmuSelfhostBuild may target a HostBoundary that is not qualified"))
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/formName :itonami-bunsho/fieldCount :itonami-bunsho/isImmutable :itonami-bunsho/publishedAt])
+    (:invariant "A transfer session is complete only when transferProgress equals 1.0 and contentCid matches the source.")
+    (:meaning "validates that cross-host document transfers preserve content integrity via CID verification"))
 
-  (class :itonami-bunsho/HostBoundary
+  (class :itonami-bunsho/CrossHostSession
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-bunsho/entityId)
-    (:required [:itonami-bunsho/entityId :itonami-bunsho/hostType :itonami-bunsho/isQualified :itonami-bunsho/consentPolicy :itonami-bunsho/qualifiedAt])
-    (:invariant "A ReleaseGate with isPassed=true must have all preceding gates (by gateName ordering) also with isPassed=true.")
-    (:meaning "defines the sequential evaluation order of ReleaseGates within a release pipeline"))
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/originHost :itonami-bunsho/targetHost :itonami-bunsho/transferProgress :itonami-bunsho/isPrivate :itonami-bunsho/startedAt])
+    (:invariant "A KotobaSForm with isImmutable=true must not have its fieldCount or validationDigest altered.")
+    (:meaning "prevents modification of published Kotoba S-form definitions to maintain validation reproducibility"))
 
-  (class :itonami-bunsho/ReleaseGate
+  (class :itonami-bunsho/ValidationEvidence
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-bunsho/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-bunsho/entityId)
-    (:required [:itonami-bunsho/entityId :itonami-bunsho/gateName :itonami-bunsho/isPassed :itonami-bunsho/evidenceRef :itonami-bunsho/evaluatedAt])
+    (:required [:itonami-bunsho/entityId :itonami-bunsho/evidenceFile :itonami-bunsho/passRate :itonami-bunsho/isCorruptRecovery :itonami-bunsho/recordedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A gate in the release pipeline that must pass before a Bunsho artifact can be published or deployed."))
+    (:meaning "An evidence artifact recording the outcome of a Bunsho validation run against a Kotoba S-form."))
+
+  (relation :itonami-bunsho/documentHasGateway
+    (:from :itonami-bunsho/BunshoDocument)
+    (:to :itonami-bunsho/DocumentGateway)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (relation :itonami-bunsho/documentStoredIn
+    (:from :itonami-bunsho/BunshoDocument)
+    (:to :itonami-bunsho/TransactionalStorage)
+    (:foreign-key :itonami-bunsho/entityId))
 
   (relation :itonami-bunsho/documentConformsToForm
     (:from :itonami-bunsho/BunshoDocument)
-    (:to :itonami-bunsho/KotobaFormSpec)
+    (:to :itonami-bunsho/KotobaSform)
     (:foreign-key :itonami-bunsho/entityId))
 
-  (relation :itonami-bunsho/formSpecProducesBuild
-    (:from :itonami-bunsho/KotobaFormSpec)
-    (:to :itonami-bunsho/AmuSelfhostBuild)
+  (relation :itonami-bunsho/sessionTransfersDocument
+    (:from :itonami-bunsho/CrossHostSession)
+    (:to :itonami-bunsho/BunshoDocument)
     (:foreign-key :itonami-bunsho/entityId))
 
-  (relation :itonami-bunsho/documentHasSnapshot
+  (relation :itonami-bunsho/formValidatedByEvidence
+    (:from :itonami-bunsho/KotobaSform)
+    (:to :itonami-bunsho/ValidationEvidence)
+    (:foreign-key :itonami-bunsho/entityId))
+
+  (cross-relation :itonami-bunsho/itonamiBunshoToRepositoryAnchor
     (:from :itonami-bunsho/BunshoDocument)
-    (:to :itonami-bunsho/LocalStorageSnapshot)
-    (:foreign-key :itonami-bunsho/entityId))
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-bunsho/repositoryAnchorId))
 
-  (relation :itonami-bunsho/buildRunsOnHost
-    (:from :itonami-bunsho/AmuSelfhostBuild)
-    (:to :itonami-bunsho/HostBoundary)
-    (:foreign-key :itonami-bunsho/entityId))
+  (cross-relation :itonami-bunsho/itonamiBunshoToCanonicalParent
+    (:from :itonami-bunsho/BunshoDocument)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-bunsho/canonicalTargetId))
 
-  (relation :itonami-bunsho/hostBoundaryGatesRelease
-    (:from :itonami-bunsho/HostBoundary)
-    (:to :itonami-bunsho/ReleaseGate)
-    (:foreign-key :itonami-bunsho/entityId))
-
-  (action :itonami-bunsho/publish-kotoba-form
-    (:target :itonami-bunsho/KotobaFormSpec)
+  (action :itonami-bunsho/create-bunsho-document
+    (:target :itonami-bunsho/BunshoDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a Kotoba S-form specification as published and records the publication timestamp."))
+    (:meaning "Creates a new Bunsho document with an initial heading structure and assigns a content CID."))
 
-  (action :itonami-bunsho/trigger-amu-build
-    (:target :itonami-bunsho/AmuSelfhostBuild)
+  (action :itonami-bunsho/promote-document-to-draft
+    (:target :itonami-bunsho/BunshoDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new Amu selfhost compilation from a Kotoba form specification."))
+    (:meaning "Marks a Bunsho document as draft state, enabling further edits before publication."))
 
-  (action :itonami-bunsho/capture-storage-snapshot
-    (:target :itonami-bunsho/LocalStorageSnapshot)
+  (action :itonami-bunsho/initiate-cross-host-transfer
+    (:target :itonami-bunsho/CrossHostSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a point-in-time snapshot of the current document state in transactional storage."))
+    (:meaning "Starts a session to transfer document state between the current host and a target host."))
 
-  (action :itonami-bunsho/qualify-host-boundary
-    (:target :itonami-bunsho/HostBoundary)
+  (action :itonami-bunsho/run-form-validation
+    (:target :itonami-bunsho/KotobaSform)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs qualification checks against a host boundary and records the result."))
+    (:meaning "Executes validation of a Kotoba S-form against stored documents and produces a validation digest."))
 
-  (action :itonami-bunsho/evaluate-release-gate
-    (:target :itonami-bunsho/ReleaseGate)
+  (action :itonami-bunsho/archive-storage-backup
+    (:target :itonami-bunsho/TransactionalStorage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluates whether a release gate has been satisfied based on linked evidence."))
+    (:meaning "Creates a new backup snapshot of the transactional storage instance for recovery purposes."))
 
 )

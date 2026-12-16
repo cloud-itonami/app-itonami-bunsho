@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BunshoDocument } from './BunshoDocument.js';
+import type { ValidationEvidence } from './ValidationEvidence.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,44 +16,41 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace LocalStorageSnapshot {
+export namespace KotobaSform {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fieldCount'
+    | 'formName'
     | 'governanceStatus'
-    | 'isTransactional'
-    | 'snapshotCid'
-    | 'storageSizeBytes'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentDocument: $SingleLinkAccessor<BunshoDocument>;
+    readonly conformingDocuments: $SingleLinkAccessor<BunshoDocument>;
+    readonly form: ValidationEvidence.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocumentId'
-     */
-    readonly documentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +72,45 @@ export namespace LocalStorageSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'FieldCount'
+     */
+    readonly fieldCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FormName'
+     */
+    readonly formName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsTransactional'
+     *   display name: 'IsImmutable'
      */
-    readonly isTransactional: $PropType['boolean'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotCid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotCid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageSizeBytes'
+     *   display name: 'PublishedAt'
      */
-    readonly storageSizeBytes: $PropType['integer'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +126,35 @@ export namespace LocalStorageSnapshot {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<LocalStorageSnapshot, LocalStorageSnapshot.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<KotobaSform, KotobaSform.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LocalStorageSnapshot.Props = keyof LocalStorageSnapshot.Props,
-  > = $Osdk.Instance<LocalStorageSnapshot, OPTIONS, K>;
+    K extends keyof KotobaSform.Props = keyof KotobaSform.Props,
+  > = $Osdk.Instance<KotobaSform, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LocalStorageSnapshot.Props = keyof LocalStorageSnapshot.Props,
+    K extends keyof KotobaSform.Props = keyof KotobaSform.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
+export interface KotobaSform extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'LocalStorageSnapshot';
+  apiName: 'KotobaSform';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: LocalStorageSnapshot.ObjectSet;
-    props: LocalStorageSnapshot.Props;
-    linksType: LocalStorageSnapshot.Links;
-    strictProps: LocalStorageSnapshot.StrictProps;
+    objectSet: KotobaSform.ObjectSet;
+    props: KotobaSform.Props;
+    linksType: KotobaSform.Links;
+    strictProps: KotobaSform.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'LocalStorageSnapshot';
-    description: "A point-in-time snapshot of the user's local-first document state managed via transactional storage.";
-    displayName: 'Local Storage Snapshot';
+    apiName: 'KotobaSform';
+    description: 'A Kotoba S-form specification defining the structural schema for document content and validation rules.';
+    displayName: 'Kotoba S-Form';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +162,14 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentDocument: $ObjectMetadata.Link<BunshoDocument, false>;
+      conformingDocuments: $ObjectMetadata.Link<BunshoDocument, false>;
+      form: $ObjectMetadata.Link<ValidationEvidence, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +178,15 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocumentId'
-       */
-      documentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +208,45 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FieldCount'
+       */
+      fieldCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FormName'
+       */
+      formName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsTransactional'
+       *   display name: 'IsImmutable'
        */
-      isTransactional: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotCid'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotCid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageSizeBytes'
+       *   display name: 'PublishedAt'
        */
-      storageSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +260,7 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.LocalStorageSnapshot';
+    rid: 'ri.KotobaSform';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +268,13 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
   };
 }
 
-export const LocalStorageSnapshot = {
+export const KotobaSform = {
   type: 'object',
-  apiName: 'LocalStorageSnapshot',
+  apiName: 'KotobaSform',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.LocalStorageSnapshot',
+    rid: 'ri.KotobaSform',
   },
-} satisfies LocalStorageSnapshot & { internalDoNotUseMetadata: { rid: string } } as LocalStorageSnapshot;
+} satisfies KotobaSform & { internalDoNotUseMetadata: { rid: string } } as KotobaSform;

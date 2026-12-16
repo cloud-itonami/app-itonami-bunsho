@@ -8,32 +8,14 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace triggerAmuBuild {
+export namespace initiateCrossHostTransfer {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildDurationMs: {
-      displayName: 'BuildDurationMs';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    buildStatus: {
-      displayName: 'BuildStatus';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
-    };
-    buildTarget: {
-      displayName: 'BuildTarget';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    completedAt: {
-      displayName: 'CompletedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -65,11 +47,47 @@ export namespace triggerAmuBuild {
       nullable: false;
       type: 'string';
     };
-    sourceFormId: {
-      displayName: 'SourceFormId';
+    isPrivate: {
+      displayName: 'IsPrivate';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    originHost: {
+      displayName: 'OriginHost';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    targetHost: {
+      displayName: 'TargetHost';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    transferProgress: {
+      displayName: 'TransferProgress';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,10 @@ export namespace triggerAmuBuild {
   };
 
   /**
-   * Initiates a new Amu selfhost compilation from a Kotoba form specification.
+   * Starts a session to transfer document state between the current host and a target host.
    */
   export interface Params {
-    readonly buildDurationMs?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly buildStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly buildTarget: ActionParam.PrimitiveType<'string'>;
-
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +119,19 @@ export namespace triggerAmuBuild {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceFormId: ActionParam.PrimitiveType<'string'>;
+    readonly isPrivate?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly originHost: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly targetHost: ActionParam.PrimitiveType<'string'>;
+
+    readonly transferProgress: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace triggerAmuBuild {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new Amu selfhost compilation from a Kotoba form specification.
+     * Starts a session to transfer document state between the current host and a target host.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: triggerAmuBuild.Params,
+      args: initiateCrossHostTransfer.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<triggerAmuBuild.Params>,
+      args: ReadonlyArray<initiateCrossHostTransfer.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Initiates a new Amu selfhost compilation from a Kotoba form specification.
+ * Starts a session to transfer document state between the current host and a target host.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [buildDurationMs]
- * @param {ActionParam.PrimitiveType<"string">} buildStatus
- * @param {ActionParam.PrimitiveType<"string">} buildTarget
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} sourceFormId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPrivate]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} originHost
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} targetHost
+ * @param {ActionParam.PrimitiveType<"double">} transferProgress
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface triggerAmuBuild extends ActionDefinition<triggerAmuBuild.Signatures> {
+export interface initiateCrossHostTransfer extends ActionDefinition<initiateCrossHostTransfer.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'triggerAmuBuild';
-    description: 'Initiates a new Amu selfhost compilation from a Kotoba form specification.';
-    displayName: 'Trigger Amu Build';
+    apiName: 'initiateCrossHostTransfer';
+    description: 'Starts a session to transfer document state between the current host and a target host.';
+    displayName: 'Initiate Cross-Host Transfer';
     modifiedEntities: {
-      AmuSelfhostBuild: {
+      CrossHostSession: {
         created: true;
         modified: false;
       };
     };
-    parameters: triggerAmuBuild.ParamsDefinition;
-    rid: 'ri.action.trigger-amu-build';
+    parameters: initiateCrossHostTransfer.ParamsDefinition;
+    rid: 'ri.action.initiate-cross-host-transfer';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'trigger-amu-build';
+    unsanitizedApiName: 'initiate-cross-host-transfer';
 
-    signatures: triggerAmuBuild.Signatures;
+    signatures: initiateCrossHostTransfer.Signatures;
   };
-  apiName: 'triggerAmuBuild';
+  apiName: 'initiateCrossHostTransfer';
   type: 'action';
-  unsanitizedApiName: 'trigger-amu-build';
+  unsanitizedApiName: 'initiate-cross-host-transfer';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const triggerAmuBuild: triggerAmuBuild = {
-  apiName: 'triggerAmuBuild',
+export const initiateCrossHostTransfer: initiateCrossHostTransfer = {
+  apiName: 'initiateCrossHostTransfer',
   type: 'action',
-  unsanitizedApiName: 'trigger-amu-build',
+  unsanitizedApiName: 'initiate-cross-host-transfer',
   osdkMetadata: $osdkMetadata,
 };

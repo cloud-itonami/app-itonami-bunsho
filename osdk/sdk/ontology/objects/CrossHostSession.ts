@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AmuSelfhostBuild } from './AmuSelfhostBuild.js';
-import type { ReleaseGate } from './ReleaseGate.js';
+import type { BunshoDocument } from './BunshoDocument.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,32 +15,35 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace HostBoundary {
+export namespace CrossHostSession {
   export type PropertyKeys =
-    | 'consentPolicy'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hostType'
-    | 'isQualified'
-    | 'qualifiedAt'
+    | 'isPrivate'
+    | 'ontologyVerificationState'
+    | 'originHost'
+    | 'repositoryAnchorId'
+    | 'startedAt'
+    | 'targetHost'
+    | 'transferProgress'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatingReleases: ReleaseGate.ObjectSet;
-    readonly targetHost: $SingleLinkAccessor<AmuSelfhostBuild>;
+    readonly session: BunshoDocument.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConsentPolicy'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly consentPolicy: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +77,45 @@ export namespace HostBoundary {
     /**
      *   property status: active
      *
-     *   display name: 'HostType'
+     *   display name: 'IsPrivate'
      */
-    readonly hostType: $PropType['string'] | undefined;
+    readonly isPrivate: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsQualified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isQualified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QualifiedAt'
+     *   display name: 'OriginHost'
      */
-    readonly qualifiedAt: $PropType['timestamp'] | undefined;
+    readonly originHost: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetHost'
+     */
+    readonly targetHost: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransferProgress'
+     */
+    readonly transferProgress: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -105,35 +131,35 @@ export namespace HostBoundary {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<HostBoundary, HostBoundary.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<CrossHostSession, CrossHostSession.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof HostBoundary.Props = keyof HostBoundary.Props,
-  > = $Osdk.Instance<HostBoundary, OPTIONS, K>;
+    K extends keyof CrossHostSession.Props = keyof CrossHostSession.Props,
+  > = $Osdk.Instance<CrossHostSession, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof HostBoundary.Props = keyof HostBoundary.Props,
+    K extends keyof CrossHostSession.Props = keyof CrossHostSession.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface HostBoundary extends $ObjectTypeDefinition {
+export interface CrossHostSession extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'HostBoundary';
+  apiName: 'CrossHostSession';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: HostBoundary.ObjectSet;
-    props: HostBoundary.Props;
-    linksType: HostBoundary.Links;
-    strictProps: HostBoundary.StrictProps;
+    objectSet: CrossHostSession.ObjectSet;
+    props: CrossHostSession.Props;
+    linksType: CrossHostSession.Links;
+    strictProps: CrossHostSession.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'HostBoundary';
-    description: 'A defined execution boundary (browser, Itonami OS, QEMU, Tauri) that governs where a Bunsho artifact can run.';
-    displayName: 'Host Boundary';
+    apiName: 'CrossHostSession';
+    description: 'A session representing document state synchronization across multiple hosts (browser, OS, Android).';
+    displayName: 'Cross-Host Session';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,14 +167,13 @@ export interface HostBoundary extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatingReleases: $ObjectMetadata.Link<ReleaseGate, true>;
-      targetHost: $ObjectMetadata.Link<AmuSelfhostBuild, false>;
+      session: $ObjectMetadata.Link<BunshoDocument, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +182,9 @@ export interface HostBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConsentPolicy'
+       *   display name: 'CanonicalTargetId'
        */
-      consentPolicy: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +218,45 @@ export interface HostBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostType'
+       *   display name: 'IsPrivate'
        */
-      hostType: $PropertyDef<'string', 'nullable', 'single'>;
+      isPrivate: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsQualified'
+       *   display name: 'OntologyVerificationState'
        */
-      isQualified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QualifiedAt'
+       *   display name: 'OriginHost'
        */
-      qualifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      originHost: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetHost'
+       */
+      targetHost: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransferProgress'
+       */
+      transferProgress: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,7 +270,7 @@ export interface HostBoundary extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.HostBoundary';
+    rid: 'ri.CrossHostSession';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -229,13 +278,13 @@ export interface HostBoundary extends $ObjectTypeDefinition {
   };
 }
 
-export const HostBoundary = {
+export const CrossHostSession = {
   type: 'object',
-  apiName: 'HostBoundary',
+  apiName: 'CrossHostSession',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.HostBoundary',
+    rid: 'ri.CrossHostSession',
   },
-} satisfies HostBoundary & { internalDoNotUseMetadata: { rid: string } } as HostBoundary;
+} satisfies CrossHostSession & { internalDoNotUseMetadata: { rid: string } } as CrossHostSession;

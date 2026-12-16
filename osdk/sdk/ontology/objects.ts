@@ -1,6 +1,8 @@
-export { AmuSelfhostBuild } from './objects/AmuSelfhostBuild.js';
 export { BunshoDocument } from './objects/BunshoDocument.js';
-export { HostBoundary } from './objects/HostBoundary.js';
-export { KotobaFormSpec } from './objects/KotobaFormSpec.js';
-export { LocalStorageSnapshot } from './objects/LocalStorageSnapshot.js';
-export { ReleaseGate } from './objects/ReleaseGate.js';
+export { CrossHostSession } from './objects/CrossHostSession.js';
+export { DocumentGateway } from './objects/DocumentGateway.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { KotobaSform } from './objects/KotobaSform.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { TransactionalStorage } from './objects/TransactionalStorage.js';
+export { ValidationEvidence } from './objects/ValidationEvidence.js';
