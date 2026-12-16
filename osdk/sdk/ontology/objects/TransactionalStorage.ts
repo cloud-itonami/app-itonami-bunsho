@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaFormSpec } from './KotobaFormSpec.js';
-import type { HostBoundary } from './HostBoundary.js';
+import type { BunshoDocument } from './BunshoDocument.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,51 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AmuSelfhostBuild {
+export namespace TransactionalStorage {
   export type PropertyKeys =
-    | 'buildDurationMs'
-    | 'buildStatus'
-    | 'buildTarget'
-    | 'completedAt'
+    | 'backupCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'sourceFormId'
+    | 'isRestartSafe'
+    | 'lastBackupAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostedBuilds: HostBoundary.ObjectSet;
-    readonly sourceForm: $SingleLinkAccessor<KotobaFormSpec>;
+    readonly storageInstances: $SingleLinkAccessor<BunshoDocument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildDurationMs'
+     *   display name: 'BackupCount'
      */
-    readonly buildDurationMs: $PropType['integer'] | undefined;
+    readonly backupCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BuildTarget'
-     */
-    readonly buildTarget: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompletedAt'
-     */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +82,33 @@ export namespace AmuSelfhostBuild {
     /**
      *   property status: active
      *
-     *   display name: 'SourceFormId'
+     *   display name: 'IsRestartSafe'
      */
-    readonly sourceFormId: $PropType['string'] | undefined;
+    readonly isRestartSafe: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastBackupAt'
+     */
+    readonly lastBackupAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -112,35 +124,35 @@ export namespace AmuSelfhostBuild {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AmuSelfhostBuild, AmuSelfhostBuild.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<TransactionalStorage, TransactionalStorage.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AmuSelfhostBuild.Props = keyof AmuSelfhostBuild.Props,
-  > = $Osdk.Instance<AmuSelfhostBuild, OPTIONS, K>;
+    K extends keyof TransactionalStorage.Props = keyof TransactionalStorage.Props,
+  > = $Osdk.Instance<TransactionalStorage, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AmuSelfhostBuild.Props = keyof AmuSelfhostBuild.Props,
+    K extends keyof TransactionalStorage.Props = keyof TransactionalStorage.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AmuSelfhostBuild extends $ObjectTypeDefinition {
+export interface TransactionalStorage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AmuSelfhostBuild';
+  apiName: 'TransactionalStorage';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AmuSelfhostBuild.ObjectSet;
-    props: AmuSelfhostBuild.Props;
-    linksType: AmuSelfhostBuild.Links;
-    strictProps: AmuSelfhostBuild.StrictProps;
+    objectSet: TransactionalStorage.ObjectSet;
+    props: TransactionalStorage.Props;
+    linksType: TransactionalStorage.Links;
+    strictProps: TransactionalStorage.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'AmuSelfhostBuild';
-    description: 'A compilation artifact produced by Amu selfhost from Kotoba source targeting Wasm or QEMU-qualified OS hosts.';
-    displayName: 'Amu Selfhost Build';
+    apiName: 'TransactionalStorage';
+    description: 'Local IndexedDB-backed storage component providing transactional persistence for Bunsho documents.';
+    displayName: 'Transactional Storage';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +160,13 @@ export interface AmuSelfhostBuild extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedBuilds: $ObjectMetadata.Link<HostBoundary, true>;
-      sourceForm: $ObjectMetadata.Link<KotobaFormSpec, false>;
+      storageInstances: $ObjectMetadata.Link<BunshoDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,27 +175,15 @@ export interface AmuSelfhostBuild extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildDurationMs'
+       *   display name: 'BackupCount'
        */
-      buildDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      backupCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      buildStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BuildTarget'
-       */
-      buildTarget: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompletedAt'
-       */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +217,33 @@ export interface AmuSelfhostBuild extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceFormId'
+       *   display name: 'IsRestartSafe'
        */
-      sourceFormId: $PropertyDef<'string', 'nullable', 'single'>;
+      isRestartSafe: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastBackupAt'
+       */
+      lastBackupAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,7 +257,7 @@ export interface AmuSelfhostBuild extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AmuSelfhostBuild';
+    rid: 'ri.TransactionalStorage';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -242,13 +265,13 @@ export interface AmuSelfhostBuild extends $ObjectTypeDefinition {
   };
 }
 
-export const AmuSelfhostBuild = {
+export const TransactionalStorage = {
   type: 'object',
-  apiName: 'AmuSelfhostBuild',
+  apiName: 'TransactionalStorage',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AmuSelfhostBuild',
+    rid: 'ri.TransactionalStorage',
   },
-} satisfies AmuSelfhostBuild & { internalDoNotUseMetadata: { rid: string } } as AmuSelfhostBuild;
+} satisfies TransactionalStorage & { internalDoNotUseMetadata: { rid: string } } as TransactionalStorage;

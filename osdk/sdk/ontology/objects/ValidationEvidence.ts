@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BunshoDocument } from './BunshoDocument.js';
-import type { AmuSelfhostBuild } from './AmuSelfhostBuild.js';
+import type { KotobaSform } from './KotobaSform.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,26 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace KotobaFormSpec {
+export namespace ValidationEvidence {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'evidenceFile'
     | 'executionMode'
-    | 'formName'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'publishedAt'
-    | 'schemaVersion'
+    | 'isCorruptRecovery'
+    | 'ontologyVerificationState'
+    | 'passRate'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingForm: $SingleLinkAccessor<BunshoDocument>;
-    readonly producedBuilds: AmuSelfhostBuild.ObjectSet;
+    readonly evidenceRecords: $SingleLinkAccessor<KotobaSform>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +64,15 @@ export namespace KotobaFormSpec {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EvidenceFile'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly evidenceFile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FormName'
+     *   display name: 'ExecutionMode'
      */
-    readonly formName: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +82,33 @@ export namespace KotobaFormSpec {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IsCorruptRecovery'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly isCorruptRecovery: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'PassRate'
      */
-    readonly schemaVersion: $PropType['string'] | undefined;
+    readonly passRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,35 +124,35 @@ export namespace KotobaFormSpec {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<KotobaFormSpec, KotobaFormSpec.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<ValidationEvidence, ValidationEvidence.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof KotobaFormSpec.Props = keyof KotobaFormSpec.Props,
-  > = $Osdk.Instance<KotobaFormSpec, OPTIONS, K>;
+    K extends keyof ValidationEvidence.Props = keyof ValidationEvidence.Props,
+  > = $Osdk.Instance<ValidationEvidence, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof KotobaFormSpec.Props = keyof KotobaFormSpec.Props,
+    K extends keyof ValidationEvidence.Props = keyof ValidationEvidence.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface KotobaFormSpec extends $ObjectTypeDefinition {
+export interface ValidationEvidence extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'KotobaFormSpec';
+  apiName: 'ValidationEvidence';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: KotobaFormSpec.ObjectSet;
-    props: KotobaFormSpec.Props;
-    linksType: KotobaFormSpec.Links;
-    strictProps: KotobaFormSpec.StrictProps;
+    objectSet: ValidationEvidence.ObjectSet;
+    props: ValidationEvidence.Props;
+    linksType: ValidationEvidence.Links;
+    strictProps: ValidationEvidence.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'KotobaFormSpec';
-    description: 'A Kotoba S-form schema definition that constrains the structure and semantics of Bunsho documents.';
-    displayName: 'Kotoba S-Form Specification';
+    apiName: 'ValidationEvidence';
+    description: 'An evidence artifact recording the outcome of a Bunsho validation run against a Kotoba S-form.';
+    displayName: 'Validation Evidence';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,19 +160,24 @@ export interface KotobaFormSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingForm: $ObjectMetadata.Link<BunshoDocument, false>;
-      producedBuilds: $ObjectMetadata.Link<AmuSelfhostBuild, true>;
+      evidenceRecords: $ObjectMetadata.Link<KotobaSform, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,15 +199,15 @@ export interface KotobaFormSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EvidenceFile'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      evidenceFile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FormName'
+       *   display name: 'ExecutionMode'
        */
-      formName: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +217,33 @@ export interface KotobaFormSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IsCorruptRecovery'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCorruptRecovery: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'PassRate'
        */
-      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      passRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,7 +257,7 @@ export interface KotobaFormSpec extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.KotobaFormSpec';
+    rid: 'ri.ValidationEvidence';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -229,13 +265,13 @@ export interface KotobaFormSpec extends $ObjectTypeDefinition {
   };
 }
 
-export const KotobaFormSpec = {
+export const ValidationEvidence = {
   type: 'object',
-  apiName: 'KotobaFormSpec',
+  apiName: 'ValidationEvidence',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.KotobaFormSpec',
+    rid: 'ri.ValidationEvidence',
   },
-} satisfies KotobaFormSpec & { internalDoNotUseMetadata: { rid: string } } as KotobaFormSpec;
+} satisfies ValidationEvidence & { internalDoNotUseMetadata: { rid: string } } as ValidationEvidence;

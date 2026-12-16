@@ -8,13 +8,13 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace qualifyHostBoundary {
+export namespace runFormValidation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    consentPolicy: {
-      displayName: 'ConsentPolicy';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,29 +41,47 @@ export namespace qualifyHostBoundary {
       nullable: false;
       type: 'string';
     };
+    fieldCount: {
+      displayName: 'FieldCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    formName: {
+      displayName: 'FormName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    hostType: {
-      displayName: 'HostType';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isQualified: {
-      displayName: 'IsQualified';
+    isImmutable: {
+      displayName: 'IsImmutable';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    qualifiedAt: {
-      displayName: 'QualifiedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +98,10 @@ export namespace qualifyHostBoundary {
   };
 
   /**
-   * Runs qualification checks against a host boundary and records the result.
+   * Executes validation of a Kotoba S-form against stored documents and produces a validation digest.
    */
   export interface Params {
-    readonly consentPolicy: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,13 +111,19 @@ export namespace qualifyHostBoundary {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fieldCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly formName: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hostType: ActionParam.PrimitiveType<'string'>;
+    readonly isImmutable: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isQualified: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly qualifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +133,70 @@ export namespace qualifyHostBoundary {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs qualification checks against a host boundary and records the result.
+     * Executes validation of a Kotoba S-form against stored documents and produces a validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: qualifyHostBoundary.Params,
+      args: runFormValidation.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<qualifyHostBoundary.Params>,
+      args: ReadonlyArray<runFormValidation.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Runs qualification checks against a host boundary and records the result.
+ * Executes validation of a Kotoba S-form against stored documents and produces a validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} consentPolicy
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} fieldCount
+ * @param {ActionParam.PrimitiveType<"string">} formName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hostType
- * @param {ActionParam.PrimitiveType<"boolean">} isQualified
- * @param {ActionParam.PrimitiveType<"timestamp">} [qualifiedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isImmutable
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface qualifyHostBoundary extends ActionDefinition<qualifyHostBoundary.Signatures> {
+export interface runFormValidation extends ActionDefinition<runFormValidation.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'qualifyHostBoundary';
-    description: 'Runs qualification checks against a host boundary and records the result.';
-    displayName: 'Qualify Host Boundary';
+    apiName: 'runFormValidation';
+    description: 'Executes validation of a Kotoba S-form against stored documents and produces a validation digest.';
+    displayName: 'Run Form Validation';
     modifiedEntities: {
-      HostBoundary: {
+      KotobaSform: {
         created: true;
         modified: false;
       };
     };
-    parameters: qualifyHostBoundary.ParamsDefinition;
-    rid: 'ri.action.qualify-host-boundary';
+    parameters: runFormValidation.ParamsDefinition;
+    rid: 'ri.action.run-form-validation';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'qualify-host-boundary';
+    unsanitizedApiName: 'run-form-validation';
 
-    signatures: qualifyHostBoundary.Signatures;
+    signatures: runFormValidation.Signatures;
   };
-  apiName: 'qualifyHostBoundary';
+  apiName: 'runFormValidation';
   type: 'action';
-  unsanitizedApiName: 'qualify-host-boundary';
+  unsanitizedApiName: 'run-form-validation';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const qualifyHostBoundary: qualifyHostBoundary = {
-  apiName: 'qualifyHostBoundary',
+export const runFormValidation: runFormValidation = {
+  apiName: 'runFormValidation',
   type: 'action',
-  unsanitizedApiName: 'qualify-host-boundary',
+  unsanitizedApiName: 'run-form-validation',
   osdkMetadata: $osdkMetadata,
 };

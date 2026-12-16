@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HostBoundary } from './HostBoundary.js';
+import type { BunshoDocument } from './BunshoDocument.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,25 +15,33 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ReleaseGate {
+export namespace DocumentGateway {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'evaluatedAt'
-    | 'evidenceRef'
     | 'executionMode'
-    | 'gateName'
+    | 'gatewayUrl'
     | 'governanceStatus'
-    | 'isPassed'
+    | 'lastHealthCheckAt'
+    | 'latencyMs'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly qualifyingHost: $SingleLinkAccessor<HostBoundary>;
+    readonly gateways: $SingleLinkAccessor<BunshoDocument>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,27 +63,15 @@ export namespace ReleaseGate {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluatedAt'
-     */
-    readonly evaluatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EvidenceRef'
-     */
-    readonly evidenceRef: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GateName'
+     *   display name: 'GatewayUrl'
      */
-    readonly gateName: $PropType['string'] | undefined;
+    readonly gatewayUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +81,27 @@ export namespace ReleaseGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsPassed'
+     *   display name: 'LastHealthCheckAt'
      */
-    readonly isPassed: $PropType['boolean'] | undefined;
+    readonly lastHealthCheckAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LatencyMs'
+     */
+    readonly latencyMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +117,35 @@ export namespace ReleaseGate {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ReleaseGate, ReleaseGate.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<DocumentGateway, DocumentGateway.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReleaseGate.Props = keyof ReleaseGate.Props,
-  > = $Osdk.Instance<ReleaseGate, OPTIONS, K>;
+    K extends keyof DocumentGateway.Props = keyof DocumentGateway.Props,
+  > = $Osdk.Instance<DocumentGateway, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReleaseGate.Props = keyof ReleaseGate.Props,
+    K extends keyof DocumentGateway.Props = keyof DocumentGateway.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ReleaseGate extends $ObjectTypeDefinition {
+export interface DocumentGateway extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ReleaseGate';
+  apiName: 'DocumentGateway';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ReleaseGate.ObjectSet;
-    props: ReleaseGate.Props;
-    linksType: ReleaseGate.Links;
-    strictProps: ReleaseGate.StrictProps;
+    objectSet: DocumentGateway.ObjectSet;
+    props: DocumentGateway.Props;
+    linksType: DocumentGateway.Links;
+    strictProps: DocumentGateway.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'ReleaseGate';
-    description: 'A gate in the release pipeline that must pass before a Bunsho artifact can be published or deployed.';
-    displayName: 'Release Gate';
+    apiName: 'DocumentGateway';
+    description: 'A gateway endpoint responsible for routing document read/write operations between local storage and remote hosts.';
+    displayName: 'Document Gateway';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +153,24 @@ export interface ReleaseGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      qualifyingHost: $ObjectMetadata.Link<HostBoundary, false>;
+      gateways: $ObjectMetadata.Link<BunshoDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,27 +192,15 @@ export interface ReleaseGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluatedAt'
-       */
-      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EvidenceRef'
-       */
-      evidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateName'
+       *   display name: 'GatewayUrl'
        */
-      gateName: $PropertyDef<'string', 'nullable', 'single'>;
+      gatewayUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +210,27 @@ export interface ReleaseGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPassed'
+       *   display name: 'LastHealthCheckAt'
        */
-      isPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastHealthCheckAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LatencyMs'
+       */
+      latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,7 +244,7 @@ export interface ReleaseGate extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ReleaseGate';
+    rid: 'ri.DocumentGateway';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -226,13 +252,13 @@ export interface ReleaseGate extends $ObjectTypeDefinition {
   };
 }
 
-export const ReleaseGate = {
+export const DocumentGateway = {
   type: 'object',
-  apiName: 'ReleaseGate',
+  apiName: 'DocumentGateway',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ReleaseGate',
+    rid: 'ri.DocumentGateway',
   },
-} satisfies ReleaseGate & { internalDoNotUseMetadata: { rid: string } } as ReleaseGate;
+} satisfies DocumentGateway & { internalDoNotUseMetadata: { rid: string } } as DocumentGateway;

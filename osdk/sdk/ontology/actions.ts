@@ -1,5 +1,5 @@
-export { captureStorageSnapshot } from './actions/captureStorageSnapshot.js';
-export { evaluateReleaseGate } from './actions/evaluateReleaseGate.js';
-export { publishKotobaForm } from './actions/publishKotobaForm.js';
-export { qualifyHostBoundary } from './actions/qualifyHostBoundary.js';
-export { triggerAmuBuild } from './actions/triggerAmuBuild.js';
+export { archiveStorageBackup } from './actions/archiveStorageBackup.js';
+export { createBunshoDocument } from './actions/createBunshoDocument.js';
+export { initiateCrossHostTransfer } from './actions/initiateCrossHostTransfer.js';
+export { promoteDocumentToDraft } from './actions/promoteDocumentToDraft.js';
+export { runFormValidation } from './actions/runFormValidation.js';

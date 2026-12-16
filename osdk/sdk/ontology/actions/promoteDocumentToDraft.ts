@@ -8,14 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace captureStorageSnapshot {
+export namespace promoteDocumentToDraft {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    contentCid: {
+      displayName: 'ContentCid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,8 +29,8 @@ export namespace captureStorageSnapshot {
       nullable: false;
       type: 'timestamp';
     };
-    documentId: {
-      displayName: 'DocumentId';
+    documentTitle: {
+      displayName: 'DocumentTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +59,35 @@ export namespace captureStorageSnapshot {
       nullable: false;
       type: 'string';
     };
-    isTransactional: {
-      displayName: 'IsTransactional';
+    headingCount: {
+      displayName: 'HeadingCount';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'integer';
     };
-    snapshotCid: {
-      displayName: 'SnapshotCid';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    storageSizeBytes: {
-      displayName: 'StorageSizeBytes';
+    isDraft: {
+      displayName: 'IsDraft';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'boolean';
+    };
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace captureStorageSnapshot {
   };
 
   /**
-   * Creates a point-in-time snapshot of the current document state in transactional storage.
+   * Marks a Bunsho document as draft state, enabling further edits before publication.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentCid: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentId: ActionParam.PrimitiveType<'string'>;
+    readonly documentTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +123,15 @@ export namespace captureStorageSnapshot {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isTransactional: ActionParam.PrimitiveType<'boolean'>;
+    readonly headingCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly snapshotCid: ActionParam.PrimitiveType<'string'>;
+    readonly isDraft?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly storageSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace captureStorageSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a point-in-time snapshot of the current document state in transactional storage.
+     * Marks a Bunsho document as draft state, enabling further edits before publication.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: captureStorageSnapshot.Params,
+      args: promoteDocumentToDraft.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<captureStorageSnapshot.Params>,
+      args: ReadonlyArray<promoteDocumentToDraft.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a point-in-time snapshot of the current document state in transactional storage.
+ * Marks a Bunsho document as draft state, enabling further edits before publication.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentCid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentId
+ * @param {ActionParam.PrimitiveType<"string">} documentTitle
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isTransactional
- * @param {ActionParam.PrimitiveType<"string">} snapshotCid
- * @param {ActionParam.PrimitiveType<"integer">} [storageSizeBytes]
+ * @param {ActionParam.PrimitiveType<"integer">} headingCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDraft]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface captureStorageSnapshot extends ActionDefinition<captureStorageSnapshot.Signatures> {
+export interface promoteDocumentToDraft extends ActionDefinition<promoteDocumentToDraft.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'captureStorageSnapshot';
-    description: 'Creates a point-in-time snapshot of the current document state in transactional storage.';
-    displayName: 'Capture Storage Snapshot';
+    apiName: 'promoteDocumentToDraft';
+    description: 'Marks a Bunsho document as draft state, enabling further edits before publication.';
+    displayName: 'Promote Document to Draft';
     modifiedEntities: {
-      LocalStorageSnapshot: {
+      BunshoDocument: {
         created: true;
         modified: false;
       };
     };
-    parameters: captureStorageSnapshot.ParamsDefinition;
-    rid: 'ri.action.capture-storage-snapshot';
+    parameters: promoteDocumentToDraft.ParamsDefinition;
+    rid: 'ri.action.promote-document-to-draft';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'capture-storage-snapshot';
+    unsanitizedApiName: 'promote-document-to-draft';
 
-    signatures: captureStorageSnapshot.Signatures;
+    signatures: promoteDocumentToDraft.Signatures;
   };
-  apiName: 'captureStorageSnapshot';
+  apiName: 'promoteDocumentToDraft';
   type: 'action';
-  unsanitizedApiName: 'capture-storage-snapshot';
+  unsanitizedApiName: 'promote-document-to-draft';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const captureStorageSnapshot: captureStorageSnapshot = {
-  apiName: 'captureStorageSnapshot',
+export const promoteDocumentToDraft: promoteDocumentToDraft = {
+  apiName: 'promoteDocumentToDraft',
   type: 'action',
-  unsanitizedApiName: 'capture-storage-snapshot',
+  unsanitizedApiName: 'promote-document-to-draft',
   osdkMetadata: $osdkMetadata,
 };

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-bunsho under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,141 +128,203 @@ export const objBunshoDocument = defineObject({
   apiName: "BunshoDocument",
   displayName: "Bunsho Document",
   pluralDisplayName: "Bunsho Documents",
-  description: "A Kotoba S-form document managed by the Bunsho dapp, representing the primary authored artifact.",
+  description: "A Kotoba S-form document managed by the Bunsho dapp, representing authored content with heading structure and CID anchoring.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     documentTitle: str(),
-    kotobaFormId: str(),
+    contentCid: str(),
+    headingCount: int(),
     isDraft: bool(),
     lastModifiedAt: ts(),
-    wordCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objKotobaFormSpec = defineObject({
-  apiName: "KotobaFormSpec",
-  displayName: "Kotoba S-Form Specification",
-  pluralDisplayName: "Kotoba S-Form Specifications",
-  description: "A Kotoba S-form schema definition that constrains the structure and semantics of Bunsho documents.",
+export const objDocumentGateway = defineObject({
+  apiName: "DocumentGateway",
+  displayName: "Document Gateway",
+  pluralDisplayName: "Document Gateways",
+  description: "A gateway endpoint responsible for routing document read/write operations between local storage and remote hosts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    gatewayUrl: str(),
+    latencyMs: dbl(),
+    lastHealthCheckAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTransactionalStorage = defineObject({
+  apiName: "TransactionalStorage",
+  displayName: "Transactional Storage",
+  pluralDisplayName: "Transactional Storages",
+  description: "Local IndexedDB-backed storage component providing transactional persistence for Bunsho documents.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    storageBackend: str(),
+    backupCount: int(),
+    isRestartSafe: bool(),
+    lastBackupAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaSform = defineObject({
+  apiName: "KotobaSform",
+  displayName: "Kotoba S-Form",
+  pluralDisplayName: "Kotoba S-Forms",
+  description: "A Kotoba S-form specification defining the structural schema for document content and validation rules.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     formName: str(),
-    schemaVersion: str(),
-    isPublished: bool(),
+    fieldCount: int(),
+    isImmutable: bool(),
     publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAmuSelfhostBuild = defineObject({
-  apiName: "AmuSelfhostBuild",
-  displayName: "Amu Selfhost Build",
-  pluralDisplayName: "Amu Selfhost Builds",
-  description: "A compilation artifact produced by Amu selfhost from Kotoba source targeting Wasm or QEMU-qualified OS hosts.",
+export const objCrossHostSession = defineObject({
+  apiName: "CrossHostSession",
+  displayName: "Cross-Host Session",
+  pluralDisplayName: "Cross-Host Sessions",
+  description: "A session representing document state synchronization across multiple hosts (browser, OS, Android).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    buildTarget: str(),
-    sourceFormId: str(),
-    buildStatus: str(),
-    buildDurationMs: int(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    originHost: str(),
+    targetHost: str(),
+    transferProgress: dbl(),
+    isPrivate: bool(),
+    startedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objLocalStorageSnapshot = defineObject({
-  apiName: "LocalStorageSnapshot",
-  displayName: "Local Storage Snapshot",
-  pluralDisplayName: "Local Storage Snapshots",
-  description: "A point-in-time snapshot of the user's local-first document state managed via transactional storage.",
+export const objValidationEvidence = defineObject({
+  apiName: "ValidationEvidence",
+  displayName: "Validation Evidence",
+  pluralDisplayName: "Validation Evidences",
+  description: "An evidence artifact recording the outcome of a Bunsho validation run against a Kotoba S-form.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    snapshotCid: str(),
-    documentId: str(),
-    isTransactional: bool(),
-    capturedAt: ts(),
-    storageSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    evidenceFile: str(),
+    passRate: dbl(),
+    isCorruptRecovery: bool(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objHostBoundary = defineObject({
-  apiName: "HostBoundary",
-  displayName: "Host Boundary",
-  pluralDisplayName: "Host Boundarys",
-  description: "A defined execution boundary (browser, Itonami OS, QEMU, Tauri) that governs where a Bunsho artifact can run.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    hostType: str(),
-    isQualified: bool(),
-    consentPolicy: str(),
-    qualifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
+export const linkDocumentHasGateway = defineLink({
+  apiName: "documentHasGateway",
+  one: {
+    object: objBunshoDocument,
+    metadata: {
+      apiName: "document",
+      displayName: "document",
+      pluralDisplayName: "document",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objDocumentGateway,
+    metadata: {
+      apiName: "gateways",
+      displayName: "gateways",
+      pluralDisplayName: "gateways",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const objReleaseGate = defineObject({
-  apiName: "ReleaseGate",
-  displayName: "Release Gate",
-  pluralDisplayName: "Release Gates",
-  description: "A gate in the release pipeline that must pass before a Bunsho artifact can be published or deployed.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    gateName: str(),
-    isPassed: bool(),
-    evidenceRef: str(),
-    evaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
+export const linkDocumentStoredIn = defineLink({
+  apiName: "documentStoredIn",
+  one: {
+    object: objBunshoDocument,
+    metadata: {
+      apiName: "documentViaDocumentStoredIn",
+      displayName: "documentViaDocumentStoredIn",
+      pluralDisplayName: "documentViaDocumentStoredIn",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objTransactionalStorage,
+    metadata: {
+      apiName: "storageInstances",
+      displayName: "storageInstances",
+      pluralDisplayName: "storageInstances",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkDocumentConformsToForm = defineLink({
@@ -226,127 +332,184 @@ export const linkDocumentConformsToForm = defineLink({
   one: {
     object: objBunshoDocument,
     metadata: {
+      apiName: "documentViaDocumentConformsToForm",
+      displayName: "documentViaDocumentConformsToForm",
+      pluralDisplayName: "documentViaDocumentConformsToForm",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaSform,
+    metadata: {
       apiName: "conformingDocuments",
       displayName: "conformingDocuments",
       pluralDisplayName: "conformingDocuments",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objKotobaFormSpec,
-    metadata: {
-      apiName: "governingForm",
-      displayName: "governingForm",
-      pluralDisplayName: "governingForm",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFormSpecProducesBuild = defineLink({
-  apiName: "formSpecProducesBuild",
+export const linkSessionTransfersDocument = defineLink({
+  apiName: "sessionTransfersDocument",
   one: {
-    object: objKotobaFormSpec,
+    object: objCrossHostSession,
     metadata: {
-      apiName: "producedBuilds",
-      displayName: "producedBuilds",
-      pluralDisplayName: "producedBuilds",
+      apiName: "session",
+      displayName: "session",
+      pluralDisplayName: "session",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAmuSelfhostBuild,
-    metadata: {
-      apiName: "sourceForm",
-      displayName: "sourceForm",
-      pluralDisplayName: "sourceForm",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDocumentHasSnapshot = defineLink({
-  apiName: "documentHasSnapshot",
-  one: {
     object: objBunshoDocument,
     metadata: {
-      apiName: "snapshots",
-      displayName: "snapshots",
-      pluralDisplayName: "snapshots",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objLocalStorageSnapshot,
-    metadata: {
-      apiName: "parentDocument",
-      displayName: "parentDocument",
-      pluralDisplayName: "parentDocument",
+      apiName: "transferredDocuments",
+      displayName: "transferredDocuments",
+      pluralDisplayName: "transferredDocuments",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBuildRunsOnHost = defineLink({
-  apiName: "buildRunsOnHost",
+export const linkFormValidatedByEvidence = defineLink({
+  apiName: "formValidatedByEvidence",
   one: {
-    object: objAmuSelfhostBuild,
+    object: objKotobaSform,
     metadata: {
-      apiName: "hostedBuilds",
-      displayName: "hostedBuilds",
-      pluralDisplayName: "hostedBuilds",
+      apiName: "form",
+      displayName: "form",
+      pluralDisplayName: "form",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHostBoundary,
+    object: objValidationEvidence,
     metadata: {
-      apiName: "targetHost",
-      displayName: "targetHost",
-      pluralDisplayName: "targetHost",
+      apiName: "evidenceRecords",
+      displayName: "evidenceRecords",
+      pluralDisplayName: "evidenceRecords",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHostBoundaryGatesRelease = defineLink({
-  apiName: "hostBoundaryGatesRelease",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiBunshoToRepositoryAnchor",
   one: {
-    object: objHostBoundary,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "gatingReleases",
-      displayName: "gatingReleases",
-      pluralDisplayName: "gatingReleases",
+      apiName: "itonamiBunshoGovernedRecords",
+      displayName: "itonamiBunshoGovernedRecords",
+      pluralDisplayName: "itonamiBunshoGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReleaseGate,
+    object: objBunshoDocument,
     metadata: {
-      apiName: "qualifyingHost",
-      displayName: "qualifyingHost",
-      pluralDisplayName: "qualifyingHost",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionPublishKotobaForm = defineCreateObjectAction({
-  objectType: objKotobaFormSpec,
-  apiName: "publish-kotoba-form",
-  displayName: "Publish Kotoba Form",
-  description: "Marks a Kotoba S-form specification as published and records the publication timestamp.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiBunshoToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiBunshoDomainItems",
+      displayName: "itonamiBunshoDomainItems",
+      pluralDisplayName: "itonamiBunshoDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBunshoDocument,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionCreateBunshoDocument = defineCreateObjectAction({
+  objectType: objBunshoDocument,
+  apiName: "create-bunsho-document",
+  displayName: "Create Bunsho Document",
+  description: "Creates a new Bunsho document with an initial heading structure and assigns a content CID.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    documentTitle: reqStr(),
+    contentCid: reqStr(),
+    headingCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteDocumentToDraft = defineCreateObjectAction({
+  objectType: objBunshoDocument,
+  apiName: "promote-document-to-draft",
+  displayName: "Promote Document to Draft",
+  description: "Marks a Bunsho document as draft state, enabling further edits before publication.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    documentTitle: reqStr(),
+    contentCid: reqStr(),
+    headingCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionInitiateCrossHostTransfer = defineCreateObjectAction({
+  objectType: objCrossHostSession,
+  apiName: "initiate-cross-host-transfer",
+  displayName: "Initiate Cross-Host Transfer",
+  description: "Starts a session to transfer document state between the current host and a target host.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    originHost: reqStr(),
+    targetHost: reqStr(),
+    transferProgress: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunFormValidation = defineCreateObjectAction({
+  objectType: objKotobaSform,
+  apiName: "run-form-validation",
+  displayName: "Run Form Validation",
+  description: "Executes validation of a Kotoba S-form against stored documents and produces a validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     formName: reqStr(),
-    schemaVersion: reqStr(),
-    isPublished: reqBool(),
+    fieldCount: reqInt(),
+    isImmutable: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -355,74 +518,17 @@ export const actionPublishKotobaForm = defineCreateObjectAction({
   },
 });
 
-export const actionTriggerAmuBuild = defineCreateObjectAction({
-  objectType: objAmuSelfhostBuild,
-  apiName: "trigger-amu-build",
-  displayName: "Trigger Amu Build",
-  description: "Initiates a new Amu selfhost compilation from a Kotoba form specification.",
+export const actionArchiveStorageBackup = defineCreateObjectAction({
+  objectType: objTransactionalStorage,
+  apiName: "archive-storage-backup",
+  displayName: "Archive Storage Backup",
+  description: "Creates a new backup snapshot of the transactional storage instance for recovery purposes.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    buildTarget: reqStr(),
-    sourceFormId: reqStr(),
-    buildStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCaptureStorageSnapshot = defineCreateObjectAction({
-  objectType: objLocalStorageSnapshot,
-  apiName: "capture-storage-snapshot",
-  displayName: "Capture Storage Snapshot",
-  description: "Creates a point-in-time snapshot of the current document state in transactional storage.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    snapshotCid: reqStr(),
-    documentId: reqStr(),
-    isTransactional: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionQualifyHostBoundary = defineCreateObjectAction({
-  objectType: objHostBoundary,
-  apiName: "qualify-host-boundary",
-  displayName: "Qualify Host Boundary",
-  description: "Runs qualification checks against a host boundary and records the result.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    hostType: reqStr(),
-    isQualified: reqBool(),
-    consentPolicy: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEvaluateReleaseGate = defineCreateObjectAction({
-  objectType: objReleaseGate,
-  apiName: "evaluate-release-gate",
-  displayName: "Evaluate Release Gate",
-  description: "Evaluates whether a release gate has been satisfied based on linked evidence.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    gateName: reqStr(),
-    isPassed: reqBool(),
-    evidenceRef: reqStr(),
+    storageBackend: reqStr(),
+    backupCount: reqInt(),
+    isRestartSafe: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
