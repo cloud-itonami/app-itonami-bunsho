@@ -1,0 +1,43 @@
+{
+  "name": "@awai/bunsho-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:osdk": "pnpm --dir ../osdk run check",
+    "tauri": "tauri",
+    "build:android": "pnpm run build && tauri android build --debug --apk --target aarch64",
+    "build:android:vm": "pnpm run build && tauri android build --debug --apk --target x86_64"
+  },
+  "dependencies": {
+    "@awai/ui": "file:./vendor/awai-ui",
+    "@osdk/api": "2.101.0",
+    "@osdk/client": "2.101.0",
+    "@osdk/react": "2.101.0",
+    "@osdk/react-components": "0.75.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "3.0.0-alpha.6",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "24.13.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "happy-dom": "^20.0.0",
+    "typescript": "5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
