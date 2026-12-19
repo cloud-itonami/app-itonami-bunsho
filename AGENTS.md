@@ -1,6 +1,6 @@
 # itonami Bunsho（文書） — 旧 etzhayyim-project-docs — Google Docs v1 + Microsoft Graph (Word) compatible document API
 
-> 2026-10-31（JUN-700）: Cloudflare Worker の edge facade は退役した。ブラウザ側は静的配信（`appview/README.md`）。
+> 2026-10-31（JUN-700）: Cloudflare Worker の edge facade は退役した。現在の React/OSDK 画面は `ui/`、文書エディタ本体は `src/moji/` にある。
 > 下の edge 構成図とホストは旧構成の記録で、itonami.app 上には存在しない。
 
 **moji.itonami.app** — a documents API whose external surface is shaped like **both** Google Docs v1
@@ -48,19 +48,16 @@ merge)/replaceText/insertHeading/appendParagraph; `startIndex/endIndex` computed
 
 ## ファイル構成
 ```
-lg-clj/  (canonical — langgraph-clj port, ADR-2606280030)
-└── src/lg_docs/{server,handlers,store,mapping,docbody,kotoba_datomic,edn,ids,graph}.cljc
-tests/lg_docs/*_test.cljc     # clojure.test (23 tests / 54 assertions)
-(edge) 50-infra/cloudflare/workers/docs-compat/  # Google + MS skins (10 tests)
-(infra) 50-infra/vultr/lg-docs-pool/             # Helm (mirror lg-sheets-pool)
+ui/       # current React/OSDK frame
+osdk/     # ontology, generated SDK, and on-device runtime
+src/moji/ # retained Kotoba document editor
+browser/  # retained browser build inputs
 ```
-
-The DEV-stage Python appview (`lg/`: Dockerfile + pyproject.toml + langgraph.json +
-`lg_docs/*.py`) was **deleted** once the `lg-clj/` twin was verified (ADR-2606280030,
-founder directive "twin の py を削除", 2026-06-28); `lg-clj/` is now the canonical code.
 
 ## Test
 ```bash
-cd lg-clj && kbb run_tests.cljk
-cd 50-infra/cloudflare/workers/docs-compat && node --test test/*.test.ts
+pnpm --dir ui run typecheck
+pnpm --dir ui test
+pnpm --dir ui run build
+pnpm --dir osdk run check
 ```

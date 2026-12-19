@@ -54,9 +54,9 @@ policy_source = (parts[0].replace(policy_ns, '(ns aiueos.draft-policy-browser (:
 (out / 'draft-policy.kotoba').write_text(policy_source, encoding='utf-8')
 mac.native_run(compiler, out, 'compile', 'draft-policy.kotoba', '--target', 'wasm32-browser', '--output', 'draft-policy.wasm')
 policy_wasm = (out / 'draft-policy.wasm').read_bytes()
-# Preserve the already tracked static DID document at its did:web path.
+# Preserve the tracked static DID document at its did:web path.
 # This document has no verification methods and does not prove key control.
-did = (root / 'appview/docs-performers-r5ycqp6x/cljs/public/.well-known/did.json').read_bytes()
+did = (root / 'browser/.well-known/did.json').read_bytes()
 did_document = json.loads(did)
 if did_document.get('id') != 'did:web:bunsho.itonami.app' or did_document.get('@context') != ['https://www.w3.org/ns/did/v1']:
     raise SystemExit('unexpected static DID document')

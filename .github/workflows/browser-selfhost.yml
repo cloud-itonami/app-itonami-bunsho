@@ -6,10 +6,6 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'tests/**'
-      - 'appview/docs-performers-r5ycqp6x/client-runtime.pin.json'
-      - 'appview/docs-performers-r5ycqp6x/cljs/public/.well-known/did.json'
-      - 'appview/docs-performers-r5ycqp6x/cljs/public/client-runtime.json'
-      - 'appview/docs-performers-r5ycqp6x/scripts/**'
       - '.github/workflows/browser-selfhost.yml'
 permissions:
   contents: read
@@ -47,8 +43,6 @@ jobs:
           mkdir -p "$payload/amu/scripts/seed"
           python3 scripts/build-browser.py "$root/amu" "$root/broker" "$root/policy" "$payload/build"
           node scripts/check-client-runtime-contract.mjs "$payload/build/kotoba-client-runtime.js" browser/client-runtime.pin.json "$payload/build/client-runtime.json" https://bunsho.itonami.app
-          node scripts/check-client-runtime-contract.mjs "$payload/build/kotoba-client-runtime.js" appview/docs-performers-r5ycqp6x/client-runtime.pin.json appview/docs-performers-r5ycqp6x/cljs/public/client-runtime.json
-          node appview/docs-performers-r5ycqp6x/scripts/check-client-runtime.mjs "$payload/build/kotoba-client-runtime.js"
           cp "$root/amu/scripts/seed/check-wasm32-browser.py" "$payload/amu/scripts/seed/"
           PAYLOAD="$payload" python3 - <<'PY'
           import hashlib, os
