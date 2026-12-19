@@ -1,0 +1,38 @@
+/* Shared layout parts for the Awai standard apps. Colors, radii and targets come from awai-ui tokens. */
+.kit-root{min-block-size:100dvh;background:var(--awai-background);color:var(--awai-text)}
+.kit-main{padding:8px 16px calc(112px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;max-inline-size:960px;margin-inline:auto}
+.kit-appbar{position:sticky;inset-block-start:0;z-index:4;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--awai-background);border-block-end:1px solid var(--awai-border)}
+.kit-appbar-title{flex:1;min-inline-size:0;font-size:1.25rem;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kit-appbar-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.kit-icon-button{min-inline-size:48px;padding:8px 12px;font-size:1.25rem}
+.kit-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kit-row--between{justify-content:space-between}
+.kit-grow{flex:1;min-inline-size:0}
+.kit-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.kit-item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:var(--awai-radius-medium);background:var(--awai-surface);min-block-size:56px;text-align:start;border:0;inline-size:100%;color:inherit;font:inherit;cursor:pointer}
+.kit-item[aria-current=true],.kit-item[aria-pressed=true]{outline:2px solid var(--awai-primary)}
+.kit-item-main{flex:1;min-inline-size:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.kit-section-title{font-size:.875rem;font-weight:600;color:var(--awai-muted);margin-block:8px 0}
+.kit-chip{display:inline-flex;align-items:center;gap:4px;min-block-size:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--awai-border);background:var(--awai-background);color:var(--awai-text);font-size:.8125rem;line-height:1.4}
+button.kit-chip{cursor:pointer;min-block-size:40px}
+.kit-chip[aria-pressed=true]{background:var(--awai-container);color:var(--awai-onContainer);border-color:var(--awai-primary)}
+.kit-badge{display:inline-block;margin-inline-start:6px;min-inline-size:20px;padding:0 6px;border-radius:999px;background:var(--awai-primary);color:var(--awai-onPrimary);font-size:.75rem;line-height:20px;text-align:center}
+.kit-scrim{position:fixed;inset:0;z-index:20;background:rgb(0 0 0 / .45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:40rem){.kit-scrim{align-items:center}}
+.kit-dialog{inline-size:min(560px,100%);max-block-size:calc(100dvh - 24px);overflow:auto;background:var(--awai-background);border:1px solid var(--awai-border);gap:12px}
+.kit-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kit-dialog-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;position:sticky;inset-block-end:0;background:var(--awai-background);padding-block-start:8px}
+.kit-dialog-body{gap:16px}
+.kit-consent{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+.kit-consent dt{font-weight:600}.kit-consent dd{margin:0}
+.kit-empty{align-items:flex-start;gap:12px}
+.kit-toast:empty{display:none}
+.kit-toast{position:fixed;inset-inline:16px;inset-block-end:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;max-inline-size:560px;margin-inline:auto;box-shadow:0 2px 8px rgb(0 0 0 / .2)}
+.kit-fab{position:fixed;inset-inline-end:20px;inset-block-end:calc(100px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 2px 8px rgb(0 0 0 / .25)}
+.kit-two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:40rem){.kit-two{grid-template-columns:1fr 1fr}}
+.kit-swatch{inline-size:20px;block-size:20px;border-radius:50%;border:1px solid var(--awai-border);flex-shrink:0;display:inline-block}
+.kit-scroll-x{overflow-x:auto}
+.kit-table{border-collapse:collapse;inline-size:100%;font-size:.875rem}
+.kit-table th,.kit-table td{border:1px solid var(--awai-border);padding:8px;text-align:center;min-inline-size:48px}
+.kit-table th[scope=row]{text-align:start;white-space:nowrap}
