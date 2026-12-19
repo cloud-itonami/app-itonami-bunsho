@@ -13,7 +13,7 @@ The document frame, list, detail, and save flow is a React screen on the app's g
 
 ## Preserved editor and host contract
 
-The `.kotoba` editor sources under `src/moji/`, the browser build inputs, and the shared office Android host pin in `android/office-host.rev` remain unchanged. The React frame links to the existing editor surface rather than reimplementing it.
+The `.kotoba` editor sources under `src/moji/`, the browser build inputs, and the shared office Android host pin in `android/office-host.rev` remain unchanged. The current React frame keeps the editor source contract; `src/moji/**` and `aiueos/docs_index.kotoba` are retained because the Kotoba browser build stages them and the editor tests read them.
 
 ## Develop and test
 

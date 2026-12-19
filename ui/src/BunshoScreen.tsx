@@ -280,8 +280,8 @@ function BunshoWorkspace() {
         </div>
         <Card className="bunsho-editor-frame">
           <Heading level={2}>エディタ</Heading>
-          <p>既存の Kotoba エディタはそのまま利用します。下の読み込み操作から現在の文書を開いてください。</p>
-          <Button variant="text" onClick={() => window.location.assign("./editor.html")}>エディタを開く</Button>
+          <p>文書のタイトルと保存内容はこの画面で管理します。本文エディタは Kotoba のソースを保持しています。</p>
+          <Button variant="text" onClick={() => setEditing(true)} disabled={!selected}>文書を編集</Button>
         </Card>
       </Stack>
       <Dialog isOpen={editing && selected !== undefined} onOpenChange={setEditing} title={selected ? titleOf(selected) : "文書"} footer={<Button onClick={() => setEditing(false)}>閉じる</Button>}>

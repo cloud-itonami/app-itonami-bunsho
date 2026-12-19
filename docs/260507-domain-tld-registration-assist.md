@@ -75,7 +75,7 @@ counts only; Phase 2 should fetch policy URLs and diff stored excerpts.
 ## Follow-Ups
 
 - Implement XRPC query handlers for `coverage`, `getTld`, `listTlds`, and
-  `listRegistrars` if a direct appview surface is needed.
+  `listRegistrars` if a direct application surface is needed.
 - Add `recordRegistration` to move a draft ledger row from `planning` to
   `active` after the registrar flow is completed.
 - Extend `refreshTldCatalog` to fetch registry policy URLs and version advice
