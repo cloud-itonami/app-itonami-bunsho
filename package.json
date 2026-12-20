@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "pnpm --dir ui test",
+    "test": "pnpm run test:ui && pnpm run test:operations",
+    "test:ui": "pnpm --dir ui test",
+    "test:operations": "node --experimental-strip-types --no-warnings --test operations/bunsho.test.mts",
     "build": "pnpm --dir ui build"
   },
   "dependencies": {
