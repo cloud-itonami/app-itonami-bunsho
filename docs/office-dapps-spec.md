@@ -49,7 +49,7 @@ logic, inference, state, transformation, queues or request-time handlers.
   recalculation, save and reopen. The current 4×4 integer grid and experimental
   snapshot value are bounded prototypes, not a workbook or durable format.
 - **Zuhyo:** create a deck, edit slide text and shapes, reorder, present, save
-  and reopen. Existing CLJS appview is a placeholder, not the presentation UI.
+  and reopen. The current React/OSDK screen is the presentation UI.
 
 Each slice must state its bounds, unsupported operations and data format.
 OOXML and Google/Microsoft interoperability are later work; do not claim

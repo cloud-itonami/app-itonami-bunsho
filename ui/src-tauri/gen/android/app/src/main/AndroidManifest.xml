@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cross-app jumps to the other Awai standard apps (codex:awai-apps-ui-osdk). No INTERNET permission. -->
+    <queries>
+        <package android:name="network.awai.yotei" />
+        <package android:name="network.awai.renrakusaki" />
+        <package android:name="network.awai.hozon" />
+        <package android:name="network.awai.chosei" />
+        <package android:name="network.awai.yoro" />
+        <package android:name="network.awai.ongaku" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.bunsho"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:launchMode="singleTask"
+            android:label="@string/main_activity_title"
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- Another Awai app opens one of this app's objects (object type and opaque key only). -->
+            <intent-filter>
+                <action android:name="network.awai.intent.action.OPEN_OBJECT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

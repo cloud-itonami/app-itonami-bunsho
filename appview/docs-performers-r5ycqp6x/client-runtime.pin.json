@@ -1,7 +1,0 @@
-{
-  "module": "kotoba-lang/kotoba/lib/kotoba.wasmWebcomponent/src/kotoba-client-runtime.js",
-  "path": "lib/kotoba.wasmWebcomponent/src/kotoba-client-runtime.js",
-  "revision": "e58ae70b4bdc818b3feec767f7ac9908cd6e7a2c",
-  "sha256": "37e826338686eefbb2b9c7a731b73c53f7f5d6864158c0790edad60f25682d6d",
-  "app-origin": "https://bunsho.itonami.app"
-}

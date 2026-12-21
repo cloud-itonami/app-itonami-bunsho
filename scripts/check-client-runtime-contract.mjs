@@ -31,7 +31,9 @@ const positive = check({ ...base, disclosure });
 if (positive.length) fail(`positive control rejected: ${JSON.stringify(positive)}`);
 const missing = check(base);
 if (!missing.some((p) => p.error === 'invalid-disclosure')) fail(`missing disclosure was not refused: ${JSON.stringify(missing)}`);
-for (const key of ['recipient', 'country', 'data', 'purpose', 'frequency', 'withdrawal']) {
+// withdrawal is required only for continuous operations in the pinned runtime (KOTOBA-159 finding 9 follow-up):
+// a one-time disclosure without it is valid, so it is not a negative control here.
+for (const key of ['recipient', 'country', 'data', 'purpose', 'frequency']) {
   const { [key]: _omitted, ...partial } = disclosure;
   if (!check({ ...base, disclosure: partial }).some((p) => p.error === 'invalid-disclosure')) fail(`disclosure without ${key} was accepted`);
 }

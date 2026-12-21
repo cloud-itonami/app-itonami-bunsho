@@ -1,0 +1,1 @@
+{"identifier":"bunsho-local","description":"Explicit-intent jumps to other Awai apps (object type and opaque key only); no external network, filesystem, installer or shell permissions.","windows":["main"],"permissions":["allow-awai-open-object","allow-awai-pick-person","allow-awai-incoming-object"]}

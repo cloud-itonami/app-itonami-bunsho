@@ -1,0 +1,90 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-bunsho
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamibunsho.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-bunsho")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 13)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3119)
+    (:md/sha256 "5b299e87d14ce4793ce714d9c78876550cd84516ec93c97afcead2d606bb6992"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 1009)
+    (:md/sha256 "57056bb9c14cfde2ddfe6580ab40ae0c2fe5107946fef434e7ad567866d09a46"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "android/README.md")
+    (:md/role :readme)
+    (:md/bytes 1162)
+    (:md/sha256 "aef63b2f3a35cfefad564ea8fd573b1f680b082c9924adf27fa49111bdc5739f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/260507-domain-tld-registration-assist.md")
+    (:md/role :doc)
+    (:md/bytes 3136)
+    (:md/sha256 "bb0df081a7a2c3b18dad406e77de1035647a8e0ad1f1640cf4e8393f8a4b27fe"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/applicationset-crd-issue.md")
+    (:md/role :doc)
+    (:md/bytes 2787)
+    (:md/sha256 "20e9268caa933b1fbcc4cecafcdf3ca380ac6d3a9370120434fd36213064a8b2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/cluster-audit-report-2026-02-11.md")
+    (:md/role :doc)
+    (:md/bytes 6295)
+    (:md/sha256 "949bda3cf78e51a209c285939c3fc4309e2ece90e4d9fdb35747ccb6a7a6339c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/copilot-lsp-warp.md")
+    (:md/role :doc)
+    (:md/bytes 2449)
+    (:md/sha256 "73cab7ae90360b9a9c47ecdee5871cf5abba7ce1c7801e224125612df1932417"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "docs/docs-index-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2486)
+    (:md/sha256 "83e2d34f7510afd55ac2b09ececc031d0567cfeab911cf7e3fb7018be7f3fe15"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/evidence/index-wasm-20261102.md")
+    (:md/role :doc)
+    (:md/bytes 1539)
+    (:md/sha256 "3a7238a74a30401fb1378451ed8eca7079736d12626a578fb127f7c01b4c24d6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "docs/evidence/snapshot-codec-20261102.md")
+    (:md/role :doc)
+    (:md/bytes 6058)
+    (:md/sha256 "ba6c0de36fc10cdb6b0f2c9476354c1fe803cc359e211949d9eff4d07ab06696"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "docs/moji-editor-kotoba.md")
+    (:md/role :doc)
+    (:md/bytes 3671)
+    (:md/sha256 "2427419841d7cb17edde2bccfab5c827a327cffe5ecfe845c99a661bbc764203"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "docs/office-dapps-spec.md")
+    (:md/role :spec)
+    (:md/bytes 8941)
+    (:md/sha256 "8a90dbc1a5c2ed9405a3a7df80ad4ece373bbe94e4483c01dec94007c32afcd2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "ui/README.md")
+    (:md/role :readme)
+    (:md/bytes 2063)
+    (:md/sha256 "614bbb3b471710ad4b9c179d239d93d1fabfcae4b4487b561e21227cd9cd93aa"))
+
+)

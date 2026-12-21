@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "@bunsho/osdk": [
+        "../osdk/sdk/index.ts"
+      ],
+      "@awai/ui/react": [
+        "./vendor/awai-ui/react/index.d.ts"
+      ],
+      "@osdk/client": [
+        "./node_modules/@osdk/client"
+      ],
+      "@osdk/api": [
+        "./node_modules/@osdk/api"
+      ]
+    },
+    "types": [
+      "node",
+      "@testing-library/jest-dom",
+      "vite/client"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "test/unit/**/*.ts",
+    "test/unit/**/*.tsx"
+  ]
+}
