@@ -31,7 +31,7 @@ jobs:
           git -C "$root/amu" checkout --quiet --detach FETCH_HEAD
           printf '%s  %s\n' '2c551579c06a0228029bb06bae177e93126ecbbc37d636d693c471dbac8d1536' "$root/amu/seed/bootstrap/aarch64-macos/amu-full-root.macho" | shasum -a 256 -c -
           git init -q "$root/broker"
-          git -C "$root/broker" fetch --quiet --depth=1 --filter=blob:none https://github.com/kotoba-lang/kotoba.git e58ae70b4bdc818b3feec767f7ac9908cd6e7a2c
+          git -C "$root/broker" fetch --quiet --depth=1 --filter=blob:none https://github.com/kotoba-lang/kotoba.git 42a3d723088152b075d580da710b6db6a05d4b0c
           git init -q "$root/policy"
           git -C "$root/policy" fetch --quiet --depth=1 --filter=blob:none https://github.com/kotoba-lang/kotoba.git c28c8b551d696df780dddff5064ac530ae29ff2f
       - name: Compile Wasm and package test inputs
@@ -43,6 +43,7 @@ jobs:
           mkdir -p "$payload/amu/scripts/seed"
           python3 scripts/build-browser.py "$root/amu" "$root/broker" "$root/policy" "$payload/build"
           node scripts/check-client-runtime-contract.mjs "$payload/build/kotoba-client-runtime.js" browser/client-runtime.pin.json "$payload/build/client-runtime.json" https://bunsho.itonami.app
+          node --test scripts/deploy-gate.test.mjs
           cp "$root/amu/scripts/seed/check-wasm32-browser.py" "$payload/amu/scripts/seed/"
           PAYLOAD="$payload" python3 - <<'PY'
           import hashlib, os

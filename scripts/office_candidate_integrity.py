@@ -10,6 +10,10 @@ FILES = frozenset(('app.js', 'build-receipt.json', 'bundle.js', 'client-runtime.
                    'kotoba-client-runtime.js', 'program.kotoba', 'program.wasm',
                    'style.css', 'worker.js', '.well-known/did.json'))
 IDB_FILES = frozenset(('transactional-storage.js', 'managed-storage.js'))
+RESTRICTED_FILES = frozenset(('build-receipt.json', 'client-runtime.json', 'host.css', 'host.js',
+                            'host-data.js', 'index.html', 'kotoba-client-runtime.js',
+                            'draft-policy.kotoba', 'draft-policy.wasm', 'program.kotoba',
+                            'program.wasm', '.well-known/did.json'))
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -19,7 +23,7 @@ def candidate_files(build):
     paths = list(build.rglob('*'))
     if (any(p.is_symlink() or not (p.is_file() or p.is_dir()) for p in paths)
             or {p.relative_to(build).as_posix() for p in paths if p.is_dir()} != {'.well-known'}
-            or frozenset(p.relative_to(build).as_posix() for p in paths if p.is_file()) not in (FILES, FILES | IDB_FILES)):
+            or frozenset(p.relative_to(build).as_posix() for p in paths if p.is_file()) not in (FILES, FILES | IDB_FILES, RESTRICTED_FILES)):
         raise ValueError('unexpected candidate files')
     return sorted((p for p in paths if p.is_file()), key=lambda p: p.relative_to(build).as_posix())
 
@@ -43,17 +47,50 @@ def validate(build, name):
                               ('managed-storage.js', 'managedStorageSha256')):
             if sha((build / filename).read_bytes()) != receipt[key]:
                 raise ValueError('candidate digest mismatch: ' + filename)
+    elif adapter == 'memory':
+        if actual != RESTRICTED_FILES:
+            raise ValueError('unexpected restricted-wasm-v1 candidate')
+        if receipt.get('profile') != 'restricted-wasm-v1':
+            raise ValueError('restricted candidate receipt profile mismatch')
+        guest = receipt.get('guest') or {}
+        if not re.fullmatch(r'[0-9a-f]{40}', str(guest.get('revision', ''))):
+            raise ValueError('invalid guest revision')
+        if not re.fullmatch(r'[0-9a-f]{64}', str(guest.get('sha256', ''))):
+            raise ValueError('invalid guest digest')
+        if not isinstance(guest.get('max-bytes'), int) or guest['max-bytes'] > 8388608 or guest['max-bytes'] <= 0:
+            raise ValueError('guest exceeds mount budget')
+        for filename, key in (('index.html', 'hostSha256'), ('host.js', 'hostJsSha256'),
+                              ('host-data.js', 'hostDataSha256')):
+            if sha((build / filename).read_bytes()) != receipt.get(key):
+                raise ValueError('candidate digest mismatch: ' + filename)
+        # The guest text is inside host-data.js; its digest must match the receipt pin.
+        host_data = (build / 'host-data.js').read_text()
+        m = re.search(r'"guest":\s*"((?:[^"\\]|\\.)*)"', host_data)
+        if not m:
+            raise ValueError('guest text missing from host-data.js')
+        guest_text = json.loads('"' + m.group(1) + '"')
+        if sha(guest_text.encode('utf-8')) != guest['sha256']:
+            raise ValueError('candidate digest mismatch: guest')
+        if len(guest_text.encode('utf-8')) != guest['max-bytes']:
+            raise ValueError('candidate digest mismatch: guest size')
     elif adapter != 'localstorage' or actual != FILES:
         raise ValueError('unexpected local state adapter')
-    for filename, key in (('program.kotoba', 'sourceSha256'), ('program.wasm', 'wasmSha256'),
-                          ('draft-policy.kotoba', 'draftPolicySourceSha256'),
-                          ('draft-policy.wasm', 'draftPolicyWasmSha256'),
-                          ('kotoba-client-runtime.js', 'brokerSha256'), ('worker.js', 'workerSha256'),
-                          ('.well-known/did.json', 'didSha256')):
+    digest_keys = [('program.kotoba', 'sourceSha256'), ('program.wasm', 'wasmSha256'),
+                   ('draft-policy.kotoba', 'draftPolicySourceSha256'),
+                   ('draft-policy.wasm', 'draftPolicyWasmSha256'),
+                   ('kotoba-client-runtime.js', 'brokerSha256'), ('worker.js', 'workerSha256'),
+                   ('.well-known/did.json', 'didSha256')]
+    for filename, key in digest_keys:
+        if not (build / filename).exists():
+            if adapter == 'memory' and filename == 'worker.js':
+                continue
+            raise ValueError('candidate digest mismatch: ' + filename)
         if sha((build / filename).read_bytes()) != receipt[key]:
             raise ValueError('candidate digest mismatch: ' + filename)
     if not re.fullmatch(r'[0-9a-f]{40}', receipt['draftPolicyRevision']):
         raise ValueError('invalid policy revision')
+    if adapter == 'memory':
+        return receipt
     bundle = (build / 'bundle.js').read_text()
     for exported, filename, digest in (('wasmBase64', 'program.wasm', 'wasmSha256'),
                                        ('draftPolicyBase64', 'draft-policy.wasm', 'draftPolicyWasmSha256')):
